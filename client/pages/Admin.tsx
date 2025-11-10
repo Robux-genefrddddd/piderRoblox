@@ -45,6 +45,7 @@ export default function Admin() {
       toast.success("Accès accordé");
       setName("");
       setPass("");
+      loadAdminData();
       return;
     }
 
