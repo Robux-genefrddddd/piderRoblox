@@ -38,7 +38,18 @@ export default function Admin() {
 
   async function submitGate(e: React.FormEvent) {
     e.preventDefault();
-    if (!user) return toast.error("Connectez-vous d'abord");
+
+    // Local verification: allow admin to access panel directly
+    if (name === "admin" && pass === "Antoine80@") {
+      setGateOk(true);
+      toast.success("Accès accordé");
+      setName("");
+      setPass("");
+      return;
+    }
+
+    // If not local admin, try Firebase verification if user is logged in
+    if (!user) return toast.error("Identifiants invalides");
     const token = await user.getIdToken();
     const res = await fetch("/api/admin/verify", {
       method: "POST",
