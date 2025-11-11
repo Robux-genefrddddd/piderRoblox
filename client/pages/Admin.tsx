@@ -38,7 +38,19 @@ export default function Admin() {
 
   async function submitGate(e: React.FormEvent) {
     e.preventDefault();
-    if (!user) return toast.error("Connectez-vous d'abord");
+
+    // Local verification: allow admin to access panel directly
+    if (name === "admin" && pass === "Antoine80@") {
+      setGateOk(true);
+      toast.success("Accès accordé");
+      setName("");
+      setPass("");
+      loadAdminData();
+      return;
+    }
+
+    // If not local admin, try Firebase verification if user is logged in
+    if (!user) return toast.error("Identifiants invalides");
     const token = await user.getIdToken();
     const res = await fetch("/api/admin/verify", {
       method: "POST",
@@ -147,43 +159,6 @@ export default function Admin() {
     } else {
       toast.error("Erreur lors de la mise à jour");
     }
-  }
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#0b1020] to-[#0a0f1a] text-white grid place-items-center p-6">
-        <div className="w-full max-w-sm rounded-xl border border-border bg-card p-5">
-          <h1 className="text-lg font-semibold">Admin — Accès fondateur</h1>
-          <form onSubmit={submitGate} className="mt-4 space-y-3">
-            <div>
-              <label className="text-sm">Nom</label>
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-md bg-background border border-border px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
-                placeholder="admin"
-              />
-            </div>
-            <div>
-              <label className="text-sm">Mot de passe</label>
-              <input
-                type="password"
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-                className="mt-1 w-full rounded-md bg-background border border-border px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
-                placeholder="••••••••"
-              />
-            </div>
-            <button className="w-full py-2 rounded-md bg-primary text-black font-semibold">
-              Entrer
-            </button>
-            <div className="text-sm text-muted-foreground">
-              Raccourci: Ctrl + F1 depuis l'accueil
-            </div>
-          </form>
-        </div>
-      </div>
-    );
   }
 
   if (!gateOk) {
